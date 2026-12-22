@@ -106,7 +106,7 @@ class ThinkingFold {
 	}
 	get expanded(): boolean { return expandedThinking.get(this.owner)?.has(this.run) ?? false; }
 	render(width: number): string[] {
-		const lines = this.markdown.render(width);
+		const lines = this.markdown.render(width).slice();
 		if (state.plain) return lines;
 		if (this.expanded || lines.length <= THINKING_LINES) return lines.map(line => THINKING_MARK + line);
 		const shown = lines.slice(0, THINKING_LINES);
@@ -137,7 +137,8 @@ function attachControls(markdown: Markdown): void {
 	const render = markdown.render.bind(markdown);
 	markdown.render = width => {
 		if (state.plain) return render(width);
-		const lines = getLayout() === "unicode" ? capPanelRows(render(width), stripTerminalSequences, visibleWidth) : render(width);
+		const rendered = render(width).slice();
+		const lines = getLayout() === "unicode" ? capPanelRows(rendered, stripTerminalSequences, visibleWidth) : rendered;
 		return decorateCopy(lines, markdown);
 	};
 	const source = markdown as unknown as { text: string; handleMouse?: unknown };

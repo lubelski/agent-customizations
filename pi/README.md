@@ -68,7 +68,7 @@ npm run check
 
 Checks run in three layers:
 
-- `npm run typecheck` checks every extension against the pinned Pi API, including editor vs. full UI theme types (Pi 1.5.2).
+- `npm run typecheck` checks every extension against the pinned Pi API, including editor vs. full UI theme types (Pi 1.11.0).
 - `npm test` runs helper tests and real Pi component rendering: custom editor rendering, themes, widths, autocomplete, cursor preservation, footer, and header lifecycle. Runtime tests are mandatory, not silently skipped.
 - `npm run test:tui` launches the **bundled CLI** in isolated pseudo-terminals using the package manifest. It checks startup, two reloads, preset/header preference persistence, autocomplete, mobile-size resize, clean exit, and crash logs in fullscreen/regular modes with turquoise/dark/light themes. It also smoke-tests the deprecated entry points in fullscreen/regular dark mode. It uses a temporary HOME/config/cwd, disables MCP and automatic networking, and makes no model calls. Failure output is saved in `test-artifacts/`.
 
@@ -81,6 +81,12 @@ PI_BINARY=/absolute/path/to/pi/pi npm run test:tui
 ```
 
 This uses the binary directly; do not set `PI_PACKAGE_ROOT` to a standalone installation, which has no Node module tree. Parser dependencies use standard imports so Pi's loader handles resolution. Pi 1.5.2 includes the upstream symlink-entry fix ([#8112](https://github.com/earendil-works/pi/pull/8112)); the old custom `createRequire` workaround bypassed that loader and failed to resolve bare parser packages in the standalone binary.
+
+### Working in this repo
+
+Run `npm ci --ignore-scripts` and `npm run check` from `pi/`. Use `npm audit` for the full development tree and `npm audit --omit=dev` for runtime dependencies; `npm outdated` checks the exact direct pins. Pi's renderer may return readonly, cached arrays: copy rows before passing them to mutable layout helpers.
+
+The scoped `semver: 7.8.6` override patches GHSA-rfgr-cjwv-66j6 in the test CLI: Pi 1.11.0 pins 7.8.5. Remove the override when the pinned Pi release supplies a fixed version. This does not patch a separately installed global Pi CLI.
 
 These checks catch API and rendering crashes, not every visual defect or live-provider interaction. Manually inspect streaming/tool-heavy conversations after renderer changes.
 

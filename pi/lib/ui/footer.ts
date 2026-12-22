@@ -499,7 +499,7 @@ export default function (pi: ExtensionAPI, settings?: UiSettingsStore): void {
 				// The factory receives only EditorTheme. Read the full, current Theme
 				// from ctx.ui so theme changes are also reflected without a reload.
 				editor.borderColor = (text) => styleDivider(ctx.ui.theme, text);
-				const lines = render(width);
+				const lines = render(width).slice();
 				const autocompleteOpen = editor.isShowingAutocomplete?.() ?? false;
 				if (state.autocompleteOpen !== autocompleteOpen) {
 					state.autocompleteOpen = autocompleteOpen;

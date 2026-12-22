@@ -55,7 +55,7 @@ type PatchableTheme = Theme & {
 
 type Renderable = {
 	invalidate?(): void;
-	render(width: number): string[];
+	render(width: number): readonly string[];
 };
 
 function patchPanelComponent(ComponentClass: { prototype: Renderable }): void {
@@ -74,12 +74,12 @@ function patchPanelComponent(ComponentClass: { prototype: Renderable }): void {
 			layouts.set(this, layout);
 		}
 		if (ComponentClass === ToolExecutionComponent) {
-			return trimToolRulePadding(original.call(this, width), stripTerminalSequences);
+			return trimToolRulePadding(original.call(this, width).slice(), stripTerminalSequences);
 		}
 		if (ComponentClass === UserMessageComponent) attachPlainText(this);
 		return renderWithGutter(layout === "unicode"
-			? w => capPanelRows(original.call(this, w), stripTerminalSequences, visibleWidth)
-			: w => original.call(this, w), width);
+			? w => capPanelRows(original.call(this, w).slice(), stripTerminalSequences, visibleWidth)
+			: w => original.call(this, w).slice(), width);
 	};
 }
 
@@ -95,7 +95,8 @@ function attachPlainText(component: Renderable): void {
 		const render = child.render.bind(child);
 		child.render = (width: number) => {
 			if (plainTextState.plain) return render(width);
-			const lines = getLayout() === "unicode" ? capPanelRows(render(width), stripTerminalSequences, visibleWidth) : render(width);
+			const rendered = render(width).slice();
+			const lines = getLayout() === "unicode" ? capPanelRows(rendered, stripTerminalSequences, visibleWidth) : rendered;
 			return decorateCopy(lines, child);
 		};
 		const message = component as unknown as { text?: string };
