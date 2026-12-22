@@ -48,7 +48,7 @@ type PatchableTheme = Theme & {
 };
 
 type Renderable = {
-	render(width: number): string[];
+	render(width: number): readonly string[];
 };
 
 function patchPanelComponent(ComponentClass: { prototype: Renderable }): void {
@@ -60,7 +60,7 @@ function patchPanelComponent(ComponentClass: { prototype: Renderable }): void {
 	}
 
 	target.render = function (this: Renderable, width: number): string[] {
-		const lines = original.call(this, width);
+		const lines = original.call(this, width).slice();
 		return ComponentClass === ToolExecutionComponent
 			? trimToolRulePadding(lines, stripTerminalSequences)
 			: shapePanelCaps(lines, stripTerminalSequences, visibleWidth);
