@@ -1,6 +1,6 @@
 # Claude customizations
 
-Personal mods for [Claude Code](https://claude.com/claude-code), alongside the [Pi customizations](../pi/README.md) in this repository. Each mod is a Claude Code plugin with a hooks module, in its own folder under `mods/`. The repository root is a plugin marketplace, so each mod installs with one command.
+Personal mods for [Claude Code](https://claude.com/claude-code), alongside the [Pi customizations](../pi/README.md) in this repository. Each mod is a Claude Code plugin with a hooks module, in its own folder under `mods/`. A mod installs by copying its folder into `~/.claude/skills/`, with no plugin marketplace.
 
 ## Included mods
 
@@ -12,26 +12,23 @@ Personal mods for [Claude Code](https://claude.com/claude-code), alongside the [
 
 - **Slash command echo.** `message-panels` draws a command's output row in its dim style, but the echo above it (`❯ /model`, with the engine's gray chip) keeps the engine's drawing. The `UserMessage` hook does receive that row, as a `composer` row whose text is `/model`, and returns a dim `› /model` line, yet the engine draws its own. Open question: does the engine refuse a hook's tree for a command echo, or draw the echo outside the hooked site? The debug log (`claude --debug`) should say which.
 
-## Install (future migration only)
+## Install and update
 
-Existing installations have not been migrated. Run these commands only when explicitly switching to this repository.
+There is no plugin marketplace. Claude Code loads any plugin folder under `~/.claude/skills/<name>/` as `<name>@skills-dir`, so installing a mod means copying its folder there, as if it had been written on the machine. Updating is the same copy again.
 
-At the prompt of a Claude Code terminal session:
-
-```
-/plugin install message-panels --marketplace lubelski/agent-customizations
-/plugin install code-brackets --marketplace lubelski/agent-customizations
-/plugin install footer-links --marketplace lubelski/agent-customizations
-```
-
-Answer `y` to add the marketplace, then pick a scope. The repository is private, so the machine needs a git credential for github.com (an SSH key, or `gh auth login` then `gh auth setup-git`).
-
-## Update
-
-After a mod's version changes on `main`, run this on each machine, then restart Claude Code:
+From the `claude/` directory of an up-to-date checkout, for each mod:
 
 ```sh
-claude plugin marketplace update agent-customizations
+rsync -a --delete --exclude tests/ --exclude .claude-plugin/types/ mods/<mod>/ ~/.claude/skills/<mod>/
+```
+
+Then restart Claude Code, and check with `claude plugin list` that the mod shows as `<mod>@skills-dir` at the version in its `plugin.json`. The copy is plain local files: an edit made in `~/.claude/skills/<mod>/` holds until the next copy overwrites it.
+
+A machine that installed the mods from the old `agent-customizations` marketplace removes those first:
+
+```sh
+claude plugin uninstall <mod>@agent-customizations
+claude plugin marketplace remove agent-customizations
 ```
 
 ## Develop

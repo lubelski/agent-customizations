@@ -4,7 +4,7 @@ Personal customizations for Claude Code and Pi, combined from `claude-customizat
 
 ## Projects
 
-- **[Claude Code](claude/README.md):** message panels, code brackets, and task links. Mods live in `claude/mods/`; the root `.claude-plugin/marketplace.json` is the plugin marketplace.
+- **[Claude Code](claude/README.md):** message panels, code brackets, and task links. Mods live in `claude/mods/`, and each installs by copying its folder into `~/.claude/skills/`.
 - **[Pi](pi/README.md):** transcript styling, compact tools, session naming, footer and input layout extensions, and the turquoise theme. The Node package and tests live in `pi/`.
 
 ## Shared skills
